@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Over Head Sign Structure Selector</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mu:#5f6b7a;--bd:#d6dce4;--ac:#1d5fd1;--grid:#e1e6ec;--ok:#0f8a4b;--bad:#c62828;--warn:#b26a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1a2029;--tx:#e8ecf1;--mu:#98a3b1;--bd:#2c3542;--ac:#6fa3ff;--grid:#2a323d;--ok:#4cc38a;--bad:#ff7a7a;--warn:#f0b040}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1a2029;--tx:#e8ecf1;--mu:#98a3b1;--bd:#2c3542;--ac:#6fa3ff;--grid:#2a323d;--ok:#4cc38a;--bad:#ff7a7a;--warn:#f0b040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+select,input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:8px 6px;border:0;background:var(--bg);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;color:var(--tx)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.kv div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.kv small{display:block;color:var(--mu);font-size:11px}.kv b{font-size:17px}
+.big{font-size:28px;font-weight:700;color:var(--ac)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600}tr.hl td{background:var(--bg);font-weight:600}
+svg{width:100%;height:auto;display:block;touch-action:none}
+#tip{position:fixed;pointer-events:none;background:var(--tx);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:12px;display:none;z-index:9}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+</style></head><body>
+<div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h1>Over Head Sign Structure Selector</h1><div style="font-size:12px;color:var(--mu);text-align:right;line-height:1.3;flex-shrink:0">Developed by<br><b style="color:var(--tx);font-size:15px">Mohamed Raneesh</b></div></div>
+<div class="sub">Overhead road gantries and cantilever sign structures · span vs. total sign area · RTA base: 120 km/h, gust factor 1.30</div>
+<div class="grid">
+<div class="card" id="panel">
+<div class="seg" id="mode"><button data-v="A" class="on">A · Find type</button><button data-v="B">B · Max area</button></div>
+<label>Structure category</label>
+<div class="seg" id="cat"><button data-v="G" class="on">Gantry</button><button data-v="C">Cantilever</button></div>
+<label>Wind standard</label>
+<select id="std"><option value="RTA">RTA Dubai (×1.00)</option><option value="ADQCC">ADQCC Abu Dhabi (×1.33)</option><option value="ALAIN">Al Ain (×1.52)</option><option value="CUSTOM">Custom multiplier</option></select>
+<div id="cwrap" style="display:none"><label>Custom multiplier</label><input type="number" id="custom" step="0.01" min="0.1" value="1.2"></div>
+<div id="areawrap"><label>Actual sign area, A (m²)</label><input type="number" id="area" step="0.5" min="0" value="60"></div>
+<label>Span, L (m)</label><input type="number" id="span" step="0.1" min="0" value="17.5">
+<label>Post height, H (m) – use the greater of H<sub>R</sub> and H<sub>L</sub></label><input type="number" id="h" step="0.1" min="0" value="8.5">
+<div id="twrap" style="display:none"><label>Target structure type</label><select id="target"></select></div>
+<div class="chk"><input type="checkbox" id="all" checked><span>Show all curves (both height series)</span></div>
+<div class="note">Solid curves = lower post height, dashed = higher post height. Digitized by eye from the chart; check critical results against the original drawing.</div>
+</div>
+<div>
+<div class="card" id="sum" style="margin-bottom:14px"></div>
+<div class="card"><div id="cht"></div><div class="sc" id="tbl" style="margin-top:10px"></div></div>
+</div></div></div>
+<div id="tip"></div>
+<script>
+const $=i=>document.getElementById(i);
+const D={G:{
+GI:{h:[8.5,11],c:[[[0,36.1],[10.3,36.1],[10.5,34.2],[11.2,31.5],[12.1,28.4],[13.3,25.6],[15,23.1],[17.5,21],[20,20.1]],[[0,27.4],[8.4,27.4],[9,26.4],[10,24.9],[12.5,21.1],[15,18.3],[17.5,15.7],[20,14]]]},
+GII:{h:[8.5,11],c:[[[0,50.9],[13.8,50.9],[14.1,49.5],[14.5,46.7],[15.5,42.8],[16.6,39],[18.7,33.9],[19.7,31.9],[21.4,29],[22.6,27.3],[24.1,25.5],[25,24.8]],[[0,42.7],[11.9,42.7],[12.1,41.7],[14.5,34.4],[19.3,24.3],[22,20.6],[23.7,19.1]]]},
+GIII:{h:[8.5,11],c:[[[0,71.3],[18.6,71.3],[18.7,69.6],[19,66.7],[20.2,59.1],[21,55.8],[21.8,52.5],[23.1,48.9],[24.1,46],[25.6,42.7],[26.7,40.7],[28.3,37.9],[29.5,36.1],[30,35.4]],[[0,59.8],[15.9,59.8],[16.5,55.8],[18.4,48.8],[19.2,45.9],[20.9,41.6],[22.2,39.3],[23.5,37],[25.9,32.9],[27.8,30.2],[29.7,28]]]},
+GIV:{h:[9.5,11],c:[[[0,89.5],[23.9,89.5],[24,88.5],[24.5,84.2],[25.5,77.2],[26.6,72.6],[27.3,69.3],[28.2,66.1],[29.3,63.1],[31.4,58.1],[32.4,56],[34,52.9],[35,51.4]],[[0,82.2],[22.2,82.2],[22.3,81],[23.5,72.6],[24.9,66.6],[27.3,59.9],[30,53],[32.5,49.4],[35,46.9]]]},
+GV:{h:[10,12],c:[[[0,107.9],[29.5,107.9],[29.6,105.7],[30,97.5],[30.4,94.2],[30.8,91.4],[31.5,88],[32.5,84.1],[33.1,80.6],[33.9,77.4],[35.5,72.5],[36.7,69.7],[37.9,66.9],[39.7,63.3],[40,63]],[[0,98],[27.15,98],[27.2,97],[27.5,91.2],[28.9,83.6],[30.4,77],[32.3,72.4],[33.9,68.6],[36.9,62.1],[39.6,56.3],[40,55.6]]]},
+GVI:{h:[10,13],c:[[[0,116.9],[32.7,116.9],[33.2,108.7],[33.5,105.8],[34.1,101.6],[34.7,98.1],[35.6,92.7],[36.7,88],[37.8,84.2],[38.6,81.7],[40.3,76.2],[41.4,73.3],[42.7,70.6],[44.4,67],[45,65.6]],[[0,102.3],[29.7,102.3],[29.8,100],[30.3,97],[31.5,90],[33,82],[35,74.9],[40,64.3],[42.3,60.3],[45,56.2]]]},
+GVII:{h:[10,13],c:[[[0,139.2],[37.9,139.2],[38.1,134.6],[38.3,131],[38.5,127.4],[39.1,123.1],[39.5,118.8],[40.4,113.2],[40.9,110.5],[41.5,107.1],[42.5,102.4],[43.4,98.4],[44.1,95.9],[45.3,91.4],[46.6,87.8],[47.5,85.6],[49,82.3],[50,79.9]],[[0,126.1],[34.8,126.1],[35.4,119.3],[36.1,112.9],[37.1,107.4],[38,102.7],[39.3,97.4],[40.9,91.6],[42.5,86.9],[44.3,82.3],[47.3,75.9],[49.2,72.5],[50,71.5]]]}},
+C:{
+CI:{h:[8.5,11],c:[[[6,17.6],[6.9,17.6],[7.18,13.6],[7.36,11.5],[7.58,9],[7.8,6.9],[7.94,5.5]],[[6,14],[6.36,14],[6.65,10.4],[7.04,6.2],[7.11,5.5]]]},
+CII:{h:[8.5,11],c:[[[6,32],[9.7,32],[9.81,29.5],[9.91,27.2],[10.04,23.4],[10.22,18.4],[10.48,13.9],[10.69,11.8],[11.07,8.9],[11.54,6.3],[11.7,5.4]],[[6,27],[9.11,27],[9.27,23.4],[9.37,19.6],[9.48,16.9],[9.68,14],[10.03,10.5],[10.38,8.4],[10.91,5.5]]]},
+CIII:{h:[8.5,11],c:[[[6,42.5],[11.5,42.5],[11.63,38.2],[11.78,33.6],[11.91,29],[12.05,24.8],[12.25,20.6],[12.44,18.1],[12.61,16.3],[12.84,14.3],[13.12,12],[13.35,10.4],[13.4,10]],[[6,37.1],[10.74,37.1],[10.87,34],[10.93,32],[11.05,28],[11.12,26],[11.32,21],[11.46,19],[11.71,16],[11.93,14],[12.05,13],[12.43,11],[12.58,10.2]]]},
+CIV:{h:[8.5,11],c:[[[6,50.5],[14.39,50.5],[14.52,45.9],[14.66,41.3],[14.75,36.6],[14.84,32],[14.91,29.7],[15.04,26.2],[15.15,24],[15.3,21.8],[15.49,19.6],[15.67,17.9],[15.9,15.9],[16.2,13.6],[16.47,11.7],[16.7,10]],[[6,46.5],[13.59,46.5],[13.7,43.5],[13.77,40.4],[13.88,36],[13.95,32],[14.06,28],[14.25,24],[14.47,21],[14.76,18],[14.89,16.7],[15.35,13.1],[15.71,10.6],[15.8,10]]]},
+CV:{h:[8.5,11],c:[[[6,52.1],[15.4,52.1],[15.51,47.3],[15.62,43.1],[15.71,38.4],[15.8,33.8],[15.9,29.5],[16.05,25.7],[16.19,23.4],[16.34,21.2],[16.54,19.1],[16.75,17],[16.93,15.3],[17.2,13.4],[17.52,11.2],[17.7,10]],[[6,48.1],[14.52,48.1],[14.57,45],[14.79,40],[14.9,35],[15,30],[15.2,25],[15.58,20],[16.2,15],[16.53,12],[16.72,10]]]}}};
+const AX={G:{x0:0,x1:55,y0:0,y1:145,sx:5,sy:10},C:{x0:6,x1:19,y0:0,y1:55,sx:1,sy:5}};
+const REF={G:{v:[17.5],h:[60]},C:{v:[],h:[20]}};
+const STD={RTA:1,ADQCC:1.33,ALAIN:1.52};
+const COL=['#1f77b4','#2ca02c','#e6a100','#d95f02','#9467bd','#c2185b','#008b8b'];
+const S={mode:'A',cat:'G'};
+const W=760,HT=500,L=52,R=14,T=12,B=44;
+let ax,X,Y,iX,iY;
+function cap(p,x){if(x<=p[0][0])return p[0][1];for(let i=0;i<p.length-1;i++){if(x<=p[i+1][0]){const a=p[i],b=p[i+1];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}}return null}
+function cv(t,h){return h<=t.h[0]?0:h<=t.h[1]?1:-1}
+function mult(){return $('std').value==='CUSTOM'?(+$('custom').value||1):STD[$('std').value]}
+function f(n,d=2){return (+n).toFixed(d)}
+function inputs(){return{m:mult(),A:+$('area').value||0,s:+$('span').value||0,h:+$('h').value||0,ref:false,all:$('all').checked,tg:$('target').value}}
+function rows(I){const names=Object.keys(D[S.cat]);return names.map((n,k)=>{const t=D[S.cat][n],ci=cv(t,I.h);let c=null,why='';if(ci<0)why='Height exceeds '+t.h[1]+' m';else{c=cap(t.c[ci],I.s);if(c===null)why='Span exceeds chart'}return{n,k,t,ci,c,why}})}
+function draw(I,rs){
+ ax=AX[S.cat];X=x=>L+(x-ax.x0)/(ax.x1-ax.x0)*(W-L-R);Y=y=>T+(1-(y-ax.y0)/(ax.y1-ax.y0))*(HT-T-B);
+ iX=px=>ax.x0+(px-L)/(W-L-R)*(ax.x1-ax.x0);iY=py=>ax.y0+(1-(py-T)/(HT-T-B))*(ax.y1-ax.y0);
+ let s=`<svg id="svg" viewBox="0 0 ${W} ${HT}" role="img" aria-label="Selection chart">`;
+ for(let x=ax.x0;x<=ax.x1+1e-6;x+=ax.sx)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(ax.y0)}" y2="${Y(ax.y1)}" stroke="var(--grid)"/><text x="${X(x)}" y="${HT-26}" font-size="11" text-anchor="middle" fill="var(--mu)">${x}</text>`;
+ for(let y=ax.y0;y<=ax.y1+1e-6;y+=ax.sy)s+=`<line x1="${X(ax.x0)}" x2="${X(ax.x1)}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="var(--mu)">${y}</text>`;
+ s+=`<text x="${(L+W-R)/2}" y="${HT-6}" font-size="12" text-anchor="middle" fill="var(--mu)">SPAN (m)</text><text transform="translate(13 ${(T+HT-B)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="var(--mu)">TOTAL SIGN AREA (m²)</text>`;
+ const act=rs.filter(r=>r.ci>=0).reverse();
+ act.forEach(r=>{const p=r.t.c[r.ci];const pts=p.map(q=>X(q[0])+','+Y(q[1])).join(' ');s+=`<polygon points="${pts} ${X(p[p.length-1][0])},${Y(0)} ${X(p[0][0])},${Y(0)}" fill="${COL[r.k]}" opacity=".2"/>`});
+ rs.slice().reverse().forEach(r=>{[0,1].forEach(i=>{const on=r.ci===i;if(!on&&!I.all)return;const p=r.t.c[i];s+=`<polyline points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="${COL[r.k]}" stroke-width="${on?2.4:1.6}" ${i?'stroke-dasharray="6 4"':''} opacity="${on?1:.6}"/>`})});
+ rs.forEach(r=>{if(r.ci<0)return;const p=r.t.c[r.ci],q=p[1];s+=`<text x="${X(q[0])-4}" y="${Y(q[1])-4}" font-size="11" font-weight="700" text-anchor="end" fill="${COL[r.k]}">${r.n}</text>`});
+ if(I.ref){const rf=REF[S.cat];rf.v.forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(ax.y0)}" y2="${Y(ax.y1)}" stroke="#e00" stroke-width="1.6"/>`);rf.h.forEach(v=>s+=`<line x1="${X(ax.x0)}" x2="${X(ax.x1)}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e00" stroke-width="1.6"/><text x="${X(ax.x1)-4}" y="${Y(v)-5}" font-size="11" text-anchor="end" fill="#e00">ref ${v} m²</text>`)}
+ const sx=Math.min(Math.max(I.s,ax.x0),ax.x1);
+ if(S.mode==='A'){const ae=I.A*I.m,sy=Math.min(Math.max(ae,0),ax.y1);
+  s+=`<line x1="${X(sx)}" x2="${X(sx)}" y1="${Y(0)}" y2="${Y(sy)}" stroke="var(--tx)" stroke-dasharray="3 3"/><line x1="${X(ax.x0)}" x2="${X(sx)}" y1="${Y(sy)}" y2="${Y(sy)}" stroke="var(--tx)" stroke-dasharray="3 3"/><circle cx="${X(sx)}" cy="${Y(sy)}" r="6" fill="#e00" stroke="#fff" stroke-width="2"/><text x="${Math.min(X(sx)+9,W-120)}" y="${Y(sy)-9}" font-size="12" font-weight="700" fill="var(--tx)">(${f(I.s,1)}, ${f(ae,1)})</text>`;
+ }else{s+=`<line x1="${X(sx)}" x2="${X(sx)}" y1="${Y(0)}" y2="${Y(ax.y1)}" stroke="var(--tx)" stroke-dasharray="3 3"/>`;
+  rs.forEach(r=>{if(r.c!==null)s+=`<circle cx="${X(sx)}" cy="${Y(r.c)}" r="${I.tg===r.n?7:4.5}" fill="${COL[r.k]}" stroke="#fff" stroke-width="1.5"/>`})}
+ s+='</svg>';$('cht').innerHTML=s;
+ const sv=$('svg'),tip=$('tip');
+ sv.onmousemove=sv.ontouchmove=e=>{const t=e.touches?e.touches[0]:e,b=sv.getBoundingClientRect(),k=W/b.width,px=(t.clientX-b.left)*k,py=(t.clientY-b.top)*k;
+  if(px<L||px>W-R||py<T||py>HT-B){tip.style.display='none';return}
+  const x=iX(px),y=iY(py);let z='No type (above limit)';for(const r of rs){if(r.ci<0)continue;const c=cap(r.t.c[r.ci],x);if(c!==null&&c>=y){z=r.n;break}}
+  tip.style.display='block';tip.style.left=(t.clientX+12)+'px';tip.style.top=(t.clientY+12)+'px';tip.innerHTML=`Span ${f(x,1)} m · Area ${f(y,1)} m²<br>Zone: <b>${z}</b>`};
+ sv.onmouseleave=()=>tip.style.display='none';
+}
+function update(){
+ const I=inputs(),rs=rows(I),A=S.mode==='A',cat=S.cat==='G'?'Gantry':'Cantilever',maxH=S.cat==='G'?13:11;
+ $('areawrap').style.display=A?'':'none';$('twrap').style.display=A?'none':'';$('cwrap').style.display=$('std').value==='CUSTOM'?'':'none';
+ let sum='',tb='';
+ if(A){const ae=I.A*I.m;const sel=rs.find(r=>r.c!==null&&r.c>=ae);
+  let badge,code;
+  if(I.h>maxH){badge='<span class="badge bad">Height exceeds chart limit ('+maxH+' m)</span>';code='—'}
+  else if(sel){code=sel.n;badge='<span class="badge ok">Within chart limits</span>'}
+  else{code='None';badge='<span class="badge bad">Exceeds maximum chart limits – special design needed</span>'}
+  sum=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><small style="color:var(--mu)">Selected ${cat.toLowerCase()} structure</small><div class="big">${code}</div></div>${badge}</div>
+  <div class="kv" style="margin-top:10px"><div><small>Actual area</small><b>${f(I.A)} m²</b></div><div><small>Applied factor</small><b>×${f(I.m)}</b></div><div><small>Effective RTA area</small><b>${f(ae)} m²</b></div><div><small>Span</small><b>${f(I.s,1)} m</b></div><div><small>Height</small><b>${f(I.h,1)} m</b></div></div>`;
+  tb='<table><tr><th>Type</th><th>Curve (H ≤)</th><th>Chart limit at span (m²)</th><th>Effective area</th><th>Result</th></tr>'+rs.map(r=>`<tr class="${sel&&sel.n===r.n?'hl':''}"><td>${r.n}</td><td>${r.ci<0?'—':r.t.h[r.ci]+' m'}</td><td>${r.c===null?r.why:f(r.c,1)}</td><td>${f(ae,1)}</td><td>${r.c===null?'n/a':r.c>=ae?'<span style="color:var(--ok)">OK</span>':'<span style="color:var(--bad)">Too small</span>'}</td></tr>`).join('')+'</table>';
+ }else{
+  const tg=I.tg!=='ALL'?rs.find(r=>r.n===I.tg):null;
+  const head=tg?(tg.c===null?`<div class="big" style="color:var(--bad)">${tg.n}: ${tg.why}</div>`:`<small style="color:var(--mu)">Max actual sign area for ${tg.n}</small><div class="big">${f(tg.c/I.m)} m²</div>`):`<small style="color:var(--mu)">Max actual sign area per type at this span</small><div class="big">${cat}</div>`;
+  sum=head+`<div class="kv" style="margin-top:10px"><div><small>Wind multiplier</small><b>×${f(I.m)}</b></div><div><small>Span</small><b>${f(I.s,1)} m</b></div><div><small>Height</small><b>${f(I.h,1)} m</b></div></div>`+(I.h>maxH?'<span class="badge bad">Height exceeds chart limit ('+maxH+' m)</span>':'');
+  tb='<table><tr><th>Type</th><th>Curve (H ≤)</th><th>Max chart area (m²)</th><th>Max actual area (m²)</th></tr>'+rs.filter(r=>I.tg==='ALL'||r.n===I.tg).map(r=>`<tr class="${I.tg===r.n?'hl':''}"><td>${r.n}</td><td>${r.ci<0?'—':r.t.h[r.ci]+' m'}</td><td>${r.c===null?r.why:f(r.c,1)}</td><td>${r.c===null?'—':f(r.c/I.m,1)}</td></tr>`).join('')+'</table>';
+ }
+ $('sum').innerHTML=sum;$('tbl').innerHTML=tb;draw(I,rs);
+}
+function fillTarget(){const v=$('target').value;$('target').innerHTML='<option value="ALL">All types</option>'+Object.keys(D[S.cat]).map(n=>`<option>${n}</option>`).join('');if([...$('target').options].some(o=>o.value===v))$('target').value=v}
+function seg(id,key){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));S[key]=b.dataset.v;if(key==='cat'){fillTarget();const g=S.cat==='G';if(g&&+$('span').value<6){}$('span').value=g?17.5:11;$('area').value=g?60:20;$('h').value=8.5}update()}}
+seg('mode','mode');seg('cat','cat');
+['std','custom','area','span','h','target','all'].forEach(i=>$(i).addEventListener('input',update));
+fillTarget();update();
+</script></body></html>
